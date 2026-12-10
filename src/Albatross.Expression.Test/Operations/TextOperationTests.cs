@@ -5,6 +5,7 @@ using NUnit.Framework;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -56,7 +57,20 @@ namespace Albatross.Expression.Test
         [TestCase("trim(\" Ahmad   \")", ExpectedResult = "Ahmad")]
         [TestCase("trimRight(\" Ahmad   \")", ExpectedResult = " Ahmad")]
         [TestCase("trimLeft(\" Ahmad   \")", ExpectedResult = "Ahmad   ")]
-        
+
+        // Upper & Lower
+        [TestCase("Upper(\"Berlin site 2\")", ExpectedResult = "BERLIN SITE 2")]
+        [TestCase("upper(\"istanbul\")", ExpectedResult = "ISTANBUL")]
+        [TestCase("Upper(\"\")", ExpectedResult = "")]
+        [TestCase("Upper(12)", ExpectedResult = "12")]
+        [TestCase("Upper(null)", ExpectedResult = null)]
+        [TestCase("Lower(\"Berlin SITE 2\")", ExpectedResult = "berlin site 2")]
+        [TestCase("lower(\"ISTANBUL\")", ExpectedResult = "istanbul")]
+        [TestCase("Lower(\"\")", ExpectedResult = "")]
+        [TestCase("Lower(null)", ExpectedResult = null)]
+        [TestCase("Concat(\"Visit at \", Upper(\"berlin\"))", ExpectedResult = "Visit at BERLIN")]
+        [TestCase("Lower(Upper(\"MiXeD\"))", ExpectedResult = "mixed")]
+
         // General
         [TestCase("format(1000, \"#,#\")", ExpectedResult = "1,000")]
         [TestCase("Text(1)", ExpectedResult = "1")]
@@ -162,6 +176,22 @@ namespace Albatross.Expression.Test
         public object OperationsTesting(string expression)
         {
             return Factory.Instance.Create().Compile(expression).EvalValue(null);
+        }
+
+        [TestCase("Upper(\"istanbul\")", ExpectedResult = "ISTANBUL")]
+        [TestCase("Lower(\"ISTANBUL\")", ExpectedResult = "istanbul")]
+        public object CaseFunctionsIgnoreTheCurrentCulture(string expression)
+        {
+            var previous = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+                return Factory.Instance.Create().Compile(expression).EvalValue(null);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
         }
     }
 }
