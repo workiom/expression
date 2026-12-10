@@ -11,6 +11,8 @@ namespace Albatross.Expression.Test
         [TestCase("Number(\"44\")", ExpectedResult = 1D)]
         [TestCase("GetWorkingDays(Date(\"2023-08-29\"), Date(\"2023-09-03\")) > 5", ExpectedResult = false)]
         [TestCase("GetWorkingDays(Date(\"2023-08-29\"), Date(\"2023-09-03\")) = 0", ExpectedResult = true)]
+        [TestCase("Upper(\"Berlin\")", ExpectedResult = "BERLIN")]
+        [TestCase("Lower(\"Berlin\")", ExpectedResult = "berlin")]
         public object ValidationModeTesting(string expression)
         {
             var result = (object)null;
